@@ -3,9 +3,12 @@ TBMS live dashboard.
 Run with:  streamlit run tbms_dashboard.py
 (needs:    pip install streamlit pandas matplotlib)
 """
+import random
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from tbms_simulation import (
     CRITICAL_T, DEFAULTS, WARNING_T, pcm_capacity_kwh, simulate,
@@ -55,6 +58,182 @@ def run_both(**kw):
 
 with_pcm, without = run_both(**params)
 cap = pcm_capacity_kwh(pcm_mass, pcm_latent)
+
+
+# ---------------- animated background ----------------
+def inject_background(state):
+    """Thermal-themed animated background that reacts to the simulation result.
+    state: "ok" | "warning" | "critical"
+    """
+    palette = {                      # accent 1, accent 2
+        "ok":       ("#00e5ff", "#2979ff"),
+        "warning":  ("#ffb300", "#ff6d00"),
+        "critical": ("#ff1744", "#d50000"),
+    }
+    a1, a2 = palette[state]
+    n_heat, n_cold = {"ok": (10, 24), "warning": (20, 14), "critical": (32, 6)}[state]
+
+    rng = random.Random(7)           # fixed seed: particles don't jump on every rerun
+    particles = []
+    for kind, n in (("heat", n_heat), ("cold", n_cold)):
+        for _ in range(n):
+            particles.append(
+                f'<span class="p {kind}" style="--x:{rng.uniform(0, 100):.1f}%;'
+                f'--s:{rng.uniform(3, 9):.1f}px;--d:{rng.uniform(9, 20):.1f}s;'
+                f'--dl:-{rng.uniform(0, 20):.1f}s;--dx:{rng.uniform(-60, 60):.0f}px"></span>'
+            )
+
+    css = f"""
+:root{{--a1:{a1};--a2:{a2};--hot:#ff7043;--cold:#7fdcff}}
+html,body{{background:#05080f}}
+.stApp{{isolation:isolate;background:radial-gradient(ellipse at 20% 0%,#0e1c2e 0%,#070c16 55%,#04060b 100%)!important}}
+[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"],[data-testid="stHeader"]{{background:transparent!important}}
+[data-testid="stSidebar"]{{background:rgba(8,14,24,.72)!important;backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.07)}}
+.tbms-bg{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}}
+.tbms-bg .orb{{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38}}
+.tbms-bg .o1{{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--a1),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}}
+.tbms-bg .o2{{width:40vw;height:40vw;right:-10vw;top:18vh;background:radial-gradient(circle,var(--a2),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}}
+.tbms-bg .o3{{width:34vw;height:34vw;left:30vw;bottom:-16vw;background:radial-gradient(circle,var(--hot),transparent 65%);opacity:.22;animation:drift1 30s ease-in-out infinite alternate-reverse}}
+.tbms-bg .dots{{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;opacity:.5}}
+.tbms-bg .floor{{position:absolute;left:-50%;width:200%;bottom:-2vh;height:55vh;transform:perspective(520px) rotateX(63deg);transform-origin:50% 100%;background-image:linear-gradient(var(--a1) 1px,transparent 1px),linear-gradient(90deg,var(--a1) 1px,transparent 1px);background-size:64px 64px;opacity:.22;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%);animation:gridmove 5s linear infinite}}
+.tbms-bg .scan{{position:absolute;left:0;right:0;height:140px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--a1) 14%,transparent),transparent);animation:scan 9s linear infinite}}
+.tbms-bg .vig{{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}}
+.tbms-bg .p{{position:absolute;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear}}
+.tbms-bg .p.heat{{bottom:-20px;background:var(--hot);box-shadow:0 0 12px 3px rgba(255,112,67,.55);animation-name:rise}}
+.tbms-bg .p.cold{{top:-20px;background:var(--cold);box-shadow:0 0 10px 2px rgba(127,220,255,.55);animation-name:fall}}
+@keyframes rise{{0%{{transform:translate(0,0) scale(.6);opacity:0}}12%{{opacity:.8}}100%{{transform:translate(var(--dx),-110vh) scale(1.4);opacity:0}}}}
+@keyframes fall{{0%{{transform:translate(0,0);opacity:0}}12%{{opacity:.85}}100%{{transform:translate(var(--dx),110vh);opacity:0}}}}
+@keyframes drift1{{from{{transform:translate(0,0) scale(1)}}to{{transform:translate(9vw,7vh) scale(1.25)}}}}
+@keyframes drift2{{from{{transform:translate(0,0) scale(1.1)}}to{{transform:translate(-10vw,-6vh) scale(.9)}}}}
+@keyframes gridmove{{from{{background-position:0 0}}to{{background-position:0 64px}}}}
+@keyframes scan{{from{{top:-160px}}to{{top:100vh}}}}
+[data-testid="stMainBlockContainer"] h1{{background:linear-gradient(90deg,#fff 30%,var(--a1));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+[data-testid="stMetric"]{{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;backdrop-filter:blur(10px);box-shadow:0 0 26px -12px var(--a1)}}
+[data-testid="stImage"] img{{border-radius:14px;box-shadow:0 12px 40px -14px var(--a1)}}
+@media (prefers-reduced-motion:reduce){{.tbms-bg *{{animation:none!important}}}}
+"""
+    html = (
+        "<style>" + css + "</style>"
+        '<div class="tbms-bg"><div class="orb o1"></div><div class="orb o2"></div>'
+        '<div class="orb o3"></div><div class="dots"></div><div class="floor"></div>'
+        '<div class="scan"></div>' + "".join(particles) + '<div class="vig"></div></div>'
+    )
+    # drop blank/indented lines so Streamlit's markdown doesn't treat it as a code block
+    html = "\n".join(line.strip() for line in html.splitlines() if line.strip())
+    st.markdown(html, unsafe_allow_html=True)
+
+
+if (with_pcm.Temperature_C >= CRITICAL_T).any():
+    inject_background("critical")
+elif (with_pcm.Temperature_C >= WARNING_T).any():
+    inject_background("warning")
+else:
+    inject_background("ok")
+
+
+# ---------------- animated cursor ----------------
+def inject_cursor():
+    """Glowing dot + trailing ring + particle trail + click ripple.
+    Runs as JS inside a zero-height component and draws on the parent page."""
+    js = """
+<script>
+(function () {
+  const P = window.parent, D = P.document;
+  if (P.matchMedia && P.matchMedia("(pointer: coarse)").matches) return;   // skip touch devices
+  if (P.__tbmsCursor) P.__tbmsCursor();                                    // clean up previous run
+
+  const css = D.createElement("style");
+  css.textContent = `
+    html, body, .stApp, .stApp * { cursor: none !important; }
+    .stApp input[type=text], .stApp input[type=number], .stApp textarea { cursor: text !important; }
+    #tbms-dot, #tbms-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100000;
+      border-radius: 50%; will-change: transform; }
+    #tbms-dot  { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--a1, #00e5ff);
+      box-shadow: 0 0 14px 3px var(--a1, #00e5ff); }
+    #tbms-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid var(--a1, #00e5ff);
+      opacity: .75; transition: width .25s, height .25s, margin .25s, background .25s, opacity .25s; }
+    #tbms-ring.hover { width: 64px; height: 64px; margin: -32px 0 0 -32px;
+      background: color-mix(in srgb, var(--a1, #00e5ff) 14%, transparent); opacity: 1; }
+    #tbms-ring.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+    #tbms-fx { position: fixed; inset: 0; pointer-events: none; z-index: 99999; }
+  `;
+  D.head.appendChild(css);
+
+  const dot = D.createElement("div");  dot.id = "tbms-dot";
+  const ring = D.createElement("div"); ring.id = "tbms-ring";
+  const cv = D.createElement("canvas"); cv.id = "tbms-fx";
+  D.body.append(cv, ring, dot);
+  const ctx = cv.getContext("2d");
+
+  function resize() { cv.width = P.innerWidth; cv.height = P.innerHeight; }
+  resize(); P.addEventListener("resize", resize);
+
+  const accent = () => (P.getComputedStyle(D.documentElement).getPropertyValue("--a1").trim() || "#00e5ff");
+  let mx = P.innerWidth / 2, my = P.innerHeight / 2, rx = mx, ry = my, lx = mx, ly = my;
+  const parts = [], waves = [];
+
+  function spawn(x, y, n, speed, hot) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.283, s = Math.random() * speed;
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.cos(a + 1.6) * s - (hot ? 0.4 : 0),
+                   r: 1.5 + Math.random() * 3, life: 1, color: hot ? "#ff7043" : accent() });
+    }
+  }
+
+  function onMove(e) {
+    mx = e.clientX; my = e.clientY;
+    const dist = Math.hypot(mx - lx, my - ly);
+    if (dist > 6) { spawn(mx, my, 1 + (dist > 30 ? 1 : 0), 0.8, Math.random() < 0.3); lx = mx; ly = my; }
+    const t = e.target;
+    const hov = t.closest && t.closest("button, a, [role=slider], [data-baseweb=select], input, summary, label");
+    ring.classList.toggle("hover", !!hov);
+  }
+  function onDown() { ring.classList.add("down");
+    waves.push({ x: mx, y: my, r: 8, life: 1 }); spawn(mx, my, 16, 3.5, false); spawn(mx, my, 6, 3, true); }
+  function onUp() { ring.classList.remove("down"); }
+  D.addEventListener("mousemove", onMove);
+  D.addEventListener("mousedown", onDown);
+  D.addEventListener("mouseup", onUp);
+
+  let raf;
+  function loop() {
+    rx += (mx - rx) * 0.16; ry += (my - ry) * 0.16;                 // ring lags behind the dot
+    dot.style.transform = `translate(${mx}px, ${my}px)`;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.028;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      ctx.globalAlpha = p.life * 0.9; ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life + 0.4, 0, 6.283); ctx.fill();
+    }
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const w = waves[i]; w.r += 4; w.life -= 0.03;
+      if (w.life <= 0) { waves.splice(i, 1); continue; }
+      ctx.globalAlpha = w.life * 0.8; ctx.strokeStyle = accent(); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, 6.283); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    raf = P.requestAnimationFrame(loop);
+  }
+  loop();
+
+  P.__tbmsCursor = function () {                                    // called on next Streamlit rerun
+    P.cancelAnimationFrame(raf);
+    D.removeEventListener("mousemove", onMove); D.removeEventListener("mousedown", onDown);
+    D.removeEventListener("mouseup", onUp); P.removeEventListener("resize", resize);
+    css.remove(); dot.remove(); ring.remove(); cv.remove();
+  };
+})();
+</script>
+"""
+    components.html(js, height=0)
+
+
+inject_cursor()
 
 # ---------------- KPI row ----------------
 def minutes_above(df, limit):

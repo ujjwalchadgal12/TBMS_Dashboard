@@ -1,11 +1,11 @@
 """
-TBMS simulation: data-centre room cooled by a chiller + PCM "cold battery".
+BTMS simulation: data-centre room cooled by a chiller + PCM "cold battery".
 
 PCM SOC = how much cold is stored (100% = fully frozen, ready to absorb heat).
 All numbers are DESIGN ASSUMPTIONS, not experimental results.
 
 Use simulate(...) from other code (e.g. the dashboard), or run this file
-directly to write tbms_results.csv and baseline_results.csv.
+directly to write btms_results.csv and baseline_results.csv.
 """
 import pandas as pd
 
@@ -94,14 +94,14 @@ def simulate(use_pcm=True, **overrides):
 if __name__ == "__main__":
     with_pcm = simulate(True)
     without = simulate(False)
-    with_pcm.to_csv("tbms_results.csv", index=False)
+    with_pcm.to_csv("btms_results.csv", index=False)
     without.to_csv("baseline_results.csv", index=False)
 
     cap = pcm_capacity_kwh(DEFAULTS["pcm_mass"], DEFAULTS["pcm_latent"])
     print(f"PCM capacity: {cap:.2f} kWh")
-    print(f"Max temp WITH TBMS:    {with_pcm.Temperature_C.max():.2f} C")
-    print(f"Max temp WITHOUT TBMS: {without.Temperature_C.max():.2f} C")
+    print(f"Max temp WITH BTMS:    {with_pcm.Temperature_C.max():.2f} C")
+    print(f"Max temp WITHOUT BTMS: {without.Temperature_C.max():.2f} C")
     for name, d in (("with", with_pcm), ("without", without)):
         print(f"Minutes above {WARNING_T} C ({name}): {(d.Temperature_C >= WARNING_T).sum()}")
-    print("\nModes (with TBMS):")
+    print("\nModes (with BTMS):")
     print(with_pcm.Mode.value_counts())

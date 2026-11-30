@@ -1,6 +1,6 @@
 """
-TBMS live dashboard.
-Run with:  streamlit run tbms_dashboard.py
+BTMS live dashboard.
+Run with:  streamlit run btms_dashboard.py
 (needs:    pip install streamlit pandas matplotlib)
 """
 import random
@@ -10,12 +10,12 @@ import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 
-from tbms_simulation import (
+from btms_simulation import (
     CRITICAL_T, DEFAULTS, WARNING_T, pcm_capacity_kwh, simulate,
 )
 
-st.set_page_config(page_title="TBMS Dashboard", layout="wide")
-st.title("TBMS: PCM Thermal Battery for a Data Centre")
+st.set_page_config(page_title="BTMS Dashboard", layout="wide")
+st.title("BTMS: PCM Thermal Battery for a Data Centre")
 st.caption("Simulation using design assumptions, not experimental results.")
 
 # ---------------- sidebar inputs ----------------
@@ -89,18 +89,18 @@ html,body{{background:#05080f}}
 .stApp{{isolation:isolate;background:radial-gradient(ellipse at 20% 0%,#0e1c2e 0%,#070c16 55%,#04060b 100%)!important}}
 [data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"],[data-testid="stHeader"]{{background:transparent!important}}
 [data-testid="stSidebar"]{{background:rgba(8,14,24,.72)!important;backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.07)}}
-.tbms-bg{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}}
-.tbms-bg .orb{{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38}}
-.tbms-bg .o1{{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--a1),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}}
-.tbms-bg .o2{{width:40vw;height:40vw;right:-10vw;top:18vh;background:radial-gradient(circle,var(--a2),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}}
-.tbms-bg .o3{{width:34vw;height:34vw;left:30vw;bottom:-16vw;background:radial-gradient(circle,var(--hot),transparent 65%);opacity:.22;animation:drift1 30s ease-in-out infinite alternate-reverse}}
-.tbms-bg .dots{{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;opacity:.5}}
-.tbms-bg .floor{{position:absolute;left:-50%;width:200%;bottom:-2vh;height:55vh;transform:perspective(520px) rotateX(63deg);transform-origin:50% 100%;background-image:linear-gradient(var(--a1) 1px,transparent 1px),linear-gradient(90deg,var(--a1) 1px,transparent 1px);background-size:64px 64px;opacity:.22;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%);animation:gridmove 5s linear infinite}}
-.tbms-bg .scan{{position:absolute;left:0;right:0;height:140px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--a1) 14%,transparent),transparent);animation:scan 9s linear infinite}}
-.tbms-bg .vig{{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}}
-.tbms-bg .p{{position:absolute;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear}}
-.tbms-bg .p.heat{{bottom:-20px;background:var(--hot);box-shadow:0 0 12px 3px rgba(255,112,67,.55);animation-name:rise}}
-.tbms-bg .p.cold{{top:-20px;background:var(--cold);box-shadow:0 0 10px 2px rgba(127,220,255,.55);animation-name:fall}}
+.btms-bg{{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}}
+.btms-bg .orb{{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38}}
+.btms-bg .o1{{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--a1),transparent 65%);animation:drift1 22s ease-in-out infinite alternate}}
+.btms-bg .o2{{width:40vw;height:40vw;right:-10vw;top:18vh;background:radial-gradient(circle,var(--a2),transparent 65%);animation:drift2 26s ease-in-out infinite alternate}}
+.btms-bg .o3{{width:34vw;height:34vw;left:30vw;bottom:-16vw;background:radial-gradient(circle,var(--hot),transparent 65%);opacity:.22;animation:drift1 30s ease-in-out infinite alternate-reverse}}
+.btms-bg .dots{{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:28px 28px;opacity:.5}}
+.btms-bg .floor{{position:absolute;left:-50%;width:200%;bottom:-2vh;height:55vh;transform:perspective(520px) rotateX(63deg);transform-origin:50% 100%;background-image:linear-gradient(var(--a1) 1px,transparent 1px),linear-gradient(90deg,var(--a1) 1px,transparent 1px);background-size:64px 64px;opacity:.22;-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 90%);mask-image:linear-gradient(to top,#000 10%,transparent 90%);animation:gridmove 5s linear infinite}}
+.btms-bg .scan{{position:absolute;left:0;right:0;height:140px;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--a1) 14%,transparent),transparent);animation:scan 9s linear infinite}}
+.btms-bg .vig{{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55) 100%)}}
+.btms-bg .p{{position:absolute;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;animation-duration:var(--d);animation-delay:var(--dl);animation-iteration-count:infinite;animation-timing-function:linear}}
+.btms-bg .p.heat{{bottom:-20px;background:var(--hot);box-shadow:0 0 12px 3px rgba(255,112,67,.55);animation-name:rise}}
+.btms-bg .p.cold{{top:-20px;background:var(--cold);box-shadow:0 0 10px 2px rgba(127,220,255,.55);animation-name:fall}}
 @keyframes rise{{0%{{transform:translate(0,0) scale(.6);opacity:0}}12%{{opacity:.8}}100%{{transform:translate(var(--dx),-110vh) scale(1.4);opacity:0}}}}
 @keyframes fall{{0%{{transform:translate(0,0);opacity:0}}12%{{opacity:.85}}100%{{transform:translate(var(--dx),110vh);opacity:0}}}}
 @keyframes drift1{{from{{transform:translate(0,0) scale(1)}}to{{transform:translate(9vw,7vh) scale(1.25)}}}}
@@ -110,11 +110,11 @@ html,body{{background:#05080f}}
 [data-testid="stMainBlockContainer"] h1{{background:linear-gradient(90deg,#fff 30%,var(--a1));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
 [data-testid="stMetric"]{{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;backdrop-filter:blur(10px);box-shadow:0 0 26px -12px var(--a1)}}
 [data-testid="stImage"] img{{border-radius:14px;box-shadow:0 12px 40px -14px var(--a1)}}
-@media (prefers-reduced-motion:reduce){{.tbms-bg *{{animation:none!important}}}}
+@media (prefers-reduced-motion:reduce){{.btms-bg *{{animation:none!important}}}}
 """
     html = (
         "<style>" + css + "</style>"
-        '<div class="tbms-bg"><div class="orb o1"></div><div class="orb o2"></div>'
+        '<div class="btms-bg"><div class="orb o1"></div><div class="orb o2"></div>'
         '<div class="orb o3"></div><div class="dots"></div><div class="floor"></div>'
         '<div class="scan"></div>' + "".join(particles) + '<div class="vig"></div></div>'
     )
@@ -140,28 +140,28 @@ def inject_cursor():
 (function () {
   const P = window.parent, D = P.document;
   if (P.matchMedia && P.matchMedia("(pointer: coarse)").matches) return;   // skip touch devices
-  if (P.__tbmsCursor) P.__tbmsCursor();                                    // clean up previous run
+  if (P.__btmsCursor) P.__btmsCursor();                                    // clean up previous run
 
   const css = D.createElement("style");
   css.textContent = `
     html, body, .stApp, .stApp * { cursor: none !important; }
     .stApp input[type=text], .stApp input[type=number], .stApp textarea { cursor: text !important; }
-    #tbms-dot, #tbms-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100000;
+    #btms-dot, #btms-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 100000;
       border-radius: 50%; will-change: transform; }
-    #tbms-dot  { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--a1, #00e5ff);
+    #btms-dot  { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--a1, #00e5ff);
       box-shadow: 0 0 14px 3px var(--a1, #00e5ff); }
-    #tbms-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid var(--a1, #00e5ff);
+    #btms-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1.5px solid var(--a1, #00e5ff);
       opacity: .75; transition: width .25s, height .25s, margin .25s, background .25s, opacity .25s; }
-    #tbms-ring.hover { width: 64px; height: 64px; margin: -32px 0 0 -32px;
+    #btms-ring.hover { width: 64px; height: 64px; margin: -32px 0 0 -32px;
       background: color-mix(in srgb, var(--a1, #00e5ff) 14%, transparent); opacity: 1; }
-    #tbms-ring.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
-    #tbms-fx { position: fixed; inset: 0; pointer-events: none; z-index: 99999; }
+    #btms-ring.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+    #btms-fx { position: fixed; inset: 0; pointer-events: none; z-index: 99999; }
   `;
   D.head.appendChild(css);
 
-  const dot = D.createElement("div");  dot.id = "tbms-dot";
-  const ring = D.createElement("div"); ring.id = "tbms-ring";
-  const cv = D.createElement("canvas"); cv.id = "tbms-fx";
+  const dot = D.createElement("div");  dot.id = "btms-dot";
+  const ring = D.createElement("div"); ring.id = "btms-ring";
+  const cv = D.createElement("canvas"); cv.id = "btms-fx";
   D.body.append(cv, ring, dot);
   const ctx = cv.getContext("2d");
 
@@ -221,7 +221,7 @@ def inject_cursor():
   }
   loop();
 
-  P.__tbmsCursor = function () {                                    // called on next Streamlit rerun
+  P.__btmsCursor = function () {                                    // called on next Streamlit rerun
     P.cancelAnimationFrame(raf);
     D.removeEventListener("mousemove", onMove); D.removeEventListener("mousedown", onDown);
     D.removeEventListener("mouseup", onUp); P.removeEventListener("resize", resize);
@@ -242,21 +242,21 @@ def minutes_above(df, limit):
 total_cost = pcm_price * pcm_mass + other_cost
 c1, c2, c3, c4, c5 = st.columns(5)
 c1.metric("PCM capacity", f"{cap:.2f} kWh")
-c2.metric("Peak temp, with TBMS", f"{with_pcm.Temperature_C.max():.1f} °C",
+c2.metric("Peak temp, with BTMS", f"{with_pcm.Temperature_C.max():.1f} °C",
           f"{with_pcm.Temperature_C.max() - without.Temperature_C.max():.1f} °C vs none",
           delta_color="inverse")
-c3.metric("Peak temp, no TBMS", f"{without.Temperature_C.max():.1f} °C")
+c3.metric("Peak temp, no BTMS", f"{without.Temperature_C.max():.1f} °C")
 c4.metric(f"Minutes ≥ {WARNING_T:.0f} °C (with / without)",
           f"{minutes_above(with_pcm, WARNING_T)} / {minutes_above(without, WARNING_T)}")
 c5.metric("Cost per kWh stored", f"₹{total_cost / cap:,.0f}" if cap > 0 else "n/a")
 
 if (with_pcm.Temperature_C >= CRITICAL_T).any():
-    st.error(f"Critical temperature ({CRITICAL_T:.0f} °C) is reached even with TBMS. "
+    st.error(f"Critical temperature ({CRITICAL_T:.0f} °C) is reached even with BTMS. "
              "Increase PCM mass, discharge rate or chiller capacity.")
 elif (with_pcm.Temperature_C >= WARNING_T).any():
-    st.warning(f"Temperature exceeds the {WARNING_T:.0f} °C warning level with TBMS.")
+    st.warning(f"Temperature exceeds the {WARNING_T:.0f} °C warning level with BTMS.")
 else:
-    st.success("With TBMS the room stays below the warning temperature for the whole run.")
+    st.success("With BTMS the room stays below the warning temperature for the whole run.")
 
 # ---------------- charts ----------------
 def style(ax, xlabel, ylabel, title):
@@ -277,8 +277,8 @@ with left:
 
 with right:
     fig, ax = plt.subplots(figsize=(7, 3.8))
-    ax.plot(without.Time_h, without.Temperature_C, label="Without TBMS")
-    ax.plot(with_pcm.Time_h, with_pcm.Temperature_C, label="With TBMS")
+    ax.plot(without.Time_h, without.Temperature_C, label="Without BTMS")
+    ax.plot(with_pcm.Time_h, with_pcm.Temperature_C, label="With BTMS")
     ax.axhline(WARNING_T, ls="--", c="orange", label=f"Warning {WARNING_T:.0f} °C")
     ax.axhline(CRITICAL_T, ls="--", c="red", label=f"Critical {CRITICAL_T:.0f} °C")
     style(ax, "Time (h)", "Temperature (°C)", "Room temperature")
@@ -296,11 +296,11 @@ with left:
 
 with right:
     modes = with_pcm.Mode.value_counts().rename("Minutes")
-    st.subheader("Operating modes (with TBMS)")
+    st.subheader("Operating modes (with BTMS)")
     st.bar_chart(modes)
 
 # ---------------- data ----------------
 with st.expander("Raw simulation data"):
     st.dataframe(with_pcm, width="stretch")
     st.download_button("Download CSV", with_pcm.to_csv(index=False),
-                       "tbms_results.csv", "text/csv")
+                       "btms_results.csv", "text/csv")
